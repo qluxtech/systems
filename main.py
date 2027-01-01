@@ -1,14 +1,8 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
-from fastapi.responses import FileResponse
-
-@app.get("/")
-def serve_index():
-    return FileResponse("index.html")
 
 app = FastAPI(title="QLUX SYSTEMS Clearing API", version="1.1.0")
-
 
 class GuardRequest(BaseModel):
     agent_id: str
@@ -22,7 +16,6 @@ class ReceiptVerifyRequest(BaseModel):
     receipt_id: str
     payload_hash: str
     signature: str | None = None
-
 
 @app.get("/")
 def serve_index():
