@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #07090d;
@@ -42,7 +41,6 @@
     .mono { font-family: "JetBrains Mono", monospace; }
     .container { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -94,7 +92,6 @@
       cursor: pointer;
     }
 
-    /* Hero */
     .hero {
       padding: 88px 0 72px;
       border-bottom: 1px solid var(--border);
@@ -164,13 +161,6 @@
       flex-direction: column;
       gap: 12px;
     }
-    #qlux-canvas {
-      width: 100%;
-      height: 290px;
-      border-radius: 14px;
-      display: block;
-      background: radial-gradient(circle at 50% 45%, rgba(124, 196, 255, 0.12), #080b10 72%);
-    }
     .core-meta {
       display: flex;
       justify-content: space-between;
@@ -193,7 +183,6 @@
       background: var(--ok);
     }
 
-    /* Sections */
     section { padding: 84px 0; border-bottom: 1px solid var(--border); }
     .sec-head { margin-bottom: 40px; }
     .sec-kicker {
@@ -211,7 +200,6 @@
     }
     .sec-sub { color: var(--muted); margin-top: 12px; max-width: 62ch; font-size: 15px; }
 
-    /* Grid cards */
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
@@ -229,7 +217,6 @@
     .card h3 { font-size: 18px; font-weight: 500; }
     .card p { font-size: 14px; color: var(--muted); }
 
-    /* Closing statement */
     .statement {
       padding: 56px 0;
       text-align: left;
@@ -248,7 +235,6 @@
       color: var(--muted);
     }
 
-    /* Table */
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -265,7 +251,6 @@
     th { width: 220px; color: var(--muted); font-weight: 500; }
     tr:last-child th, tr:last-child td { border-bottom: none; }
 
-    /* Footer */
     footer { padding: 44px 0 80px; color: var(--muted); font-size: 13px; }
     .foot-inner {
       display: flex;
@@ -275,7 +260,6 @@
       align-items: center;
     }
 
-    /* Concierge FAB & Drawer */
     .fab {
       position: fixed;
       right: 22px;
@@ -368,6 +352,23 @@
     }
     .textarea { min-height: 96px; resize: vertical; }
 
+    .gate-viz {
+      width: 100%;
+      height: 290px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #080b10;
+    }
+    .gate-svg { width: 100%; height: 100%; display: block; }
+    .gate-sweep { transform-origin: 0 0; animation: gateSpin 6s linear infinite; }
+    .gate-pulse { animation: gateBeat 2.4s ease-in-out infinite; }
+    @keyframes gateSpin { to { transform: rotate(360deg); } }
+    @keyframes gateBeat {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
     @media (max-width: 960px) {
       .hero-grid, .grid-4, .grid-3 { grid-template-columns: 1fr; }
       nav { display: none; }
@@ -425,7 +426,34 @@
         </div>
 
         <div class="core-card">
-          <canvas id="qlux-canvas" aria-label="QLUX Clearing Kernel 3D visualization"></canvas>
+          <div class="gate-viz" id="gate-viz" aria-label="QLUX Clearing Kernel Gate">
+            <svg viewBox="0 0 360 290" class="gate-svg" role="img">
+              <defs>
+                <radialGradient id="qGlow" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#7cc4ff" stop-opacity="0.28" />
+                  <stop offset="65%" stop-color="#5eead4" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#080b10" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="360" height="290" rx="14" fill="url(#qGlow)" />
+              <g transform="translate(180,145)">
+                <circle r="102" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1" stroke-dasharray="4 6" />
+                <circle r="72" fill="none" stroke="rgba(124,196,255,0.22)" stroke-width="1" />
+                <g class="gate-sweep">
+                  <path d="M 0 0 L 0 -102 A 102 102 0 0 1 88 -51 Z" fill="rgba(124,196,255,0.14)" />
+                  <line x1="0" y1="0" x2="0" y2="-102" stroke="#7cc4ff" stroke-width="1.5" />
+                </g>
+                <polygon points="0,-42 36,-21 36,21 0,42 -36,21 -36,-21" fill="#0d1118" stroke="#f3f6fa" stroke-width="1.4" />
+                <circle r="9" fill="#5eead4" class="gate-pulse" />
+              </g>
+              <g class="mono gate-labels" font-size="10" fill="#98a4b5">
+                <text x="18" y="28" id="gate-node-1" fill="#f3f6fa">01 VERIFY</text>
+                <text x="276" y="28" id="gate-node-2">02 CLEAR</text>
+                <text x="18" y="272" id="gate-node-3">03 SETTLE</text>
+                <text x="242" y="272" fill="#5eead4">LATENCY &lt;1ms</text>
+              </g>
+            </svg>
+          </div>
           <div class="core-meta mono">
             <span>KERNEL // PRE-EXECUTION GATE</span>
             <span class="status-dot">READY</span>
@@ -566,7 +594,6 @@
     </div>
   </footer>
 
-  <!-- Contact Modal -->
   <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
     <div class="modal-panel">
       <div class="panel-head">
@@ -582,7 +609,6 @@
     </div>
   </div>
 
-  <!-- QLUX AI Concierge -->
   <button class="fab" id="ai-fab" type="button">QLUX AI</button>
   <div class="drawer" id="ai-drawer" role="dialog" aria-modal="true" aria-label="QLUX AI Concierge">
     <div class="drawer-panel">
@@ -594,47 +620,4 @@
         <div class="msg ai">Verify before you settle. 権限カーネル・検収証明・マルチレール相殺について質問できます。</div>
       </div>
       <form class="chat-form" id="chat-form">
-        <div class="chat-row">
-          <input class="input" id="chat-input" type="text" placeholder="強みやアーキテクチャを聞く..." required />
-          <button class="btn btn-primary" type="submit">送信</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // Mobile menu
-    const menuBtn = document.getElementById("menu-btn");
-    const nav = document.getElementById("nav");
-    menuBtn.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      menuBtn.setAttribute("aria-expanded", String(open));
-    });
-
-    // Contact modal
-    const contactModal = document.getElementById("contact-modal");
-    document.querySelectorAll("[data-open-contact]").forEach((el) => {
-      el.addEventListener("click", (e) => {
-        e.preventDefault();
-        contactModal.classList.add("open");
-      });
-    });
-    document.querySelector("[data-close-contact]").addEventListener("click", () => {
-      contactModal.classList.remove("open");
-    });
-    contactModal.addEventListener("click", (e) => {
-      if (e.target === contactModal) contactModal.classList.remove("open");
-    });
-    document.getElementById("contact-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const subject = encodeURIComponent(`[QLUX SYSTEMS] ${fd.get("name")}`);
-      const body = encodeURIComponent(`From: ${fd.get("name")} <${fd.get("email")}>\n\n${fd.get("message")}`);
-      window.location.href = `mailto:qluxlabs@gmail.com?subject=${subject}&body=${body}`;
-    });
-
-    // QLUX AI Drawer (local deterministic fallback)
-    const aiFab = document.getElementById("ai-fab");
-    const aiDrawer = document.getElementById("ai-drawer");
-    const aiClose = document.getElementById("ai-close");
-    cons
+        <div
