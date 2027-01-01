@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QLUX SYSTEMS — Autonomous Clearing OS</title>
+  <meta name="description" content="Verify before you settle. AIエージェントの取引・権限・精算をひとつのカーネルで確定させるクリアリングOS。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1118;
+      --surface-2: #121822;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f6fa;
+      --muted: #98a4b5;
+      --accent: #7cc4ff;
+      --accent-soft: rgba(124, 196, 255, 0.14);
+      --ok: #5eead4;
+      --max: 1160px;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .container { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 9, 13, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      font-size: 14px;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, var(--accent-soft), transparent 70%);
+    }
+    .brand-mark::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--text);
+    }
+    nav { display: flex; align-items: center; gap: 22px; font-size: 13px; color: var(--muted); }
+    nav a:hover { color: var(--text); }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 72px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(42px, 6.4vw, 76px);
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero-jp {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .hero-lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 58ch;
+      margin-bottom: 32px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-ghost { background: transparent; color: var(--text); }
+    .btn-ghost:hover { background: var(--surface); }
+
+    .core-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #qlux-canvas {
+      width: 100%;
+      height: 290px;
+      border-radius: 14px;
+      display: block;
+      background: radial-gradient(circle at 50% 45%, rgba(124, 196, 255, 0.12), #080b10 72%);
+    }
+    .core-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ok);
+    }
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ok);
+    }
+
+    /* Sections */
+    section { padding: 84px 0; border-bottom: 1px solid var(--border); }
+    .sec-head { margin-bottom: 40px; }
+    .sec-kicker {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+    }
+    .sec-sub { color: var(--muted); margin-top: 12px; max-width: 62ch; font-size: 15px; }
+
+    /* Grid cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-num { font-size: 12px; color: var(--accent); letter-spacing: 0.08em; }
+    .card h3 { font-size: 18px; font-weight: 500; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Closing statement */
+    .statement {
+      padding: 56px 0;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .statement p {
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .statement span {
+      display: block;
+      margin-top: 8px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { width: 220px; color: var(--muted); font-weight: 500; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    footer { padding: 44px 0 80px; color: var(--muted); font-size: 13px; }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+    }
+
+    /* Concierge FAB & Drawer */
+    .fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .drawer, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+    .modal-backdrop { align-items: center; justify-content: center; }
+    .drawer.open, .modal-backdrop.open { display: flex; }
+
+    .drawer-panel, .modal-panel {
+      width: min(440px, 100%);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-panel { height: min(620px, 86vh); }
+    .panel-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .chat-log {
+      flex: 1;
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .msg {
+      padding: 12px 14px;
+      border-radius: 12px;
+      max-width: 88%;
+      white-space: pre-wrap;
+    }
+    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+    .msg.user { background: var(--accent-soft); border: 1px solid rgba(124, 196, 255, 0.35); align-self: flex-end; }
+    .chat-form, .modal-form {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-row { display: flex; gap: 8px; }
+    .input, .textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .textarea { min-height: 96px; resize: vertical; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .grid-4, .grid-3 { grid-template-columns: 1fr; }
+      nav { display: none; }
+      nav.open {
+        display: flex;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        padding: 18px 24px;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+      }
+      .menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      th { width: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>QLUX SYSTEMS</span>
+      </a>
+      <nav id="nav">
+        <a href="#strengths">強み</a>
+        <a href="#stack">OS構造</a>
+        <a href="#domains">確定対象</a>
+        <a href="#company">企業情報</a>
+        <a href="#contact-trigger" data-open-contact>お問い合わせ</a>
+      </nav>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false">Menu</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow mono">Autonomous Clearing OS</p>
+          <h1>Verify before you settle.</h1>
+          <p class="hero-jp">すべての企業や人へ。検証してから、閉じる。</p>
+          <p class="hero-lead">
+            AIエージェントの取引・権限・精算を、ひとつのカーネルで確定させるクリアリングOS。
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#stack">Architecture</a>
+            <button class="btn btn-ghost" type="button" data-open-contact>Contact</button>
+          </div>
+        </div>
+
+        <div class="core-card">
+          <canvas id="qlux-canvas" aria-label="QLUX Clearing Kernel 3D visualization"></canvas>
+          <div class="core-meta mono">
+            <span>KERNEL // PRE-EXECUTION GATE</span>
+            <span class="status-dot">READY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="strengths">
+      <div class="container">
+        <div class="sec-head">
+          <p class="sec-kicker mono">Core Moat</p>
+          <h2>このAIクリアリングOSの4つの強み</h2>
+          <p class="sec-sub">賢いモデルを作るのではなく、実行の直前と完了の証明を握ることで乗り換え不能な関所になる。</p>
+        </div>
+        <div class="grid-4">
+          <article class="card">
+            <span class="card-num mono">01 / GATE</span>
+            <h3>実行の直前で止める</h3>
+            <p>誤発注・過剰請求・越境違反をモデルの外側にある権限・上限カーネルで遮断する。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">02 / PROOF</span>
+            <h3>完了の証明で解放する</h3>
+            <p>ログ・証跡・冪等性が揃うまで資金を確定させず、二重課金と未納を構造的に消す。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">03 / NETTING</span>
+            <h3>複数レールを相殺する</h3>
+            <p>銀行・カード・暗号資産・請求書を跨ぐ取引を差額と責任分界でひとつの台帳に閉じる。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">04 / LOCK-IN</span>
+            <h3>モデル非依存の履歴</h3>
+            <p>LLMやエージェントが入れ替わっても、完済履歴・紛争率・承認ルールが複利で残る。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="container">
+        <div class="sec-head">
+          <p class="sec-kicker mono">3-Layer OS Stack</p>
+          <h2>カーネルから現場まで、責務を分離する</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-num mono">LAYER 01</span>
+            <h3>Kernel</h3>
+            <p>権限・上限・証跡の強制。エージェントが外部へ踏み出す前の最小検証ゲート。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">LAYER 02</span>
+            <h3>Clearing</h3>
+            <p>相殺・検収・マルチレール確定。複数当事者間の債権債務を照合し最終状態を固定。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">LAYER 03</span>
+            <h3>Execution</h3>
+            <p>産業・資源・決済・契約の接続。既存ERPや決済網を壊さずクリアリング層へ載せる。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="domains">
+      <div class="container">
+        <div class="sec-head">
+          <p class="sec-kicker mono">Clearing Domains</p>
+          <h2>クリアリングOSが通す6つの確定対象</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-num mono">01</span>
+            <h3>産業（Industry）</h3>
+            <p>製造・物流・保守の自動発注と検収トリガーを同一の証跡条件で確定。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">02</span>
+            <h3>資源（Resources）</h3>
+            <p>電力・計算機・帯域などの従量消費をリアルタイム照合し、過不足を相殺。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">03</span>
+            <h3>決済（Settlement）</h3>
+            <p>複数通貨・複数チャネルの精算を冪等化し、二重実行と巻き戻しコストを排除。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">04</span>
+            <h3>契約（Contracts）</h3>
+            <p>委任範囲・上限・SLA条件を機械可読な拘束として実行前に検証。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">05</span>
+            <h3>知財・データ（IP &amp; Data）</h3>
+            <p>学習・推論・参照の利用許諾と分配比率をログに紐づけて自動確定。</p>
+          </article>
+          <article class="card">
+            <span class="card-num mono">06</span>
+            <h3>運用・監査（Operations）</h3>
+            <p>紛争時の原因切り分けと責任分界を改ざん耐性のある履歴として保持。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="statement">
+      <div class="container">
+        <p>Intelligence scales. Liability must hold.</p>
+        <span>知能は拡張する。責任は揺るがない。</span>
+      </div>
+    </div>
+
+    <section id="company">
+      <div class="container">
+        <div class="sec-head">
+          <p class="sec-kicker mono">Company Overview</p>
+          <h2>企業情報</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Brand</th><td>QLUX SYSTEMS</td></tr>
+            <tr><th>Founder</th><td>Daisuke Higuchi</td></tr>
+            <tr><th>Structure</th><td>Sole Proprietorship + External Partner Network</td></tr>
+            <tr><th>Location</th><td>Fukuoka, Japan</td></tr>
+            <tr><th>Contact</th><td>qluxlabs@gmail.com</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <span class="mono">QLUX SYSTEMS — Verify before you settle.</span>
+      <span class="mono">qluxlabs@gmail.com</span>
+    </div>
+  </footer>
+
+  <!-- Contact Modal -->
+  <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+    <div class="modal-panel">
+      <div class="panel-head">
+        <span id="contact-title">お問い合わせ</span>
+        <button class="close-btn" type="button" data-close-contact>閉じる</button>
+      </div>
+      <form class="modal-form" id="contact-form">
+        <input class="input" type="text" name="name" placeholder="お名前 / 組織名" required />
+        <input class="input" type="email" name="email" placeholder="メールアドレス" required />
+        <textarea class="textarea" name="message" placeholder="連携・検証・導入のご相談内容" required></textarea>
+        <button class="btn btn-primary" type="submit">メール作成を開く</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- QLUX AI Concierge -->
+  <button class="fab" id="ai-fab" type="button">QLUX AI</button>
+  <div class="drawer" id="ai-drawer" role="dialog" aria-modal="true" aria-label="QLUX AI Concierge">
+    <div class="drawer-panel">
+      <div class="panel-head">
+        <span>QLUX AI — Clearing OS Guide</span>
+        <button class="close-btn" id="ai-close" type="button">閉じる</button>
+      </div>
+      <div class="chat-log" id="chat-log">
+        <div class="msg ai">Verify before you settle. 権限カーネル・検収証明・マルチレール相殺について質問できます。</div>
+      </div>
+      <form class="chat-form" id="chat-form">
+        <div class="chat-row">
+          <input class="input" id="chat-input" type="text" placeholder="強みやアーキテクチャを聞く..." required />
+          <button class="btn btn-primary" type="submit">送信</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Mobile menu
+    const menuBtn = document.getElementById("menu-btn");
+    const nav = document.getElementById("nav");
+    menuBtn.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    // Contact modal
+    const contactModal = document.getElementById("contact-modal");
+    document.querySelectorAll("[data-open-contact]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        contactModal.classList.add("open");
+      });
+    });
+    document.querySelector("[data-close-contact]").addEventListener("click", () => {
+      contactModal.classList.remove("open");
+    });
+    contactModal.addEventListener("click", (e) => {
+      if (e.target === contactModal) contactModal.classList.remove("open");
+    });
+    document.getElementById("contact-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const subject = encodeURIComponent(`[QLUX SYSTEMS] ${fd.get("name")}`);
+      const body = encodeURIComponent(`From: ${fd.get("name")} <${fd.get("email")}>\n\n${fd.get("message")}`);
+      window.location.href = `mailto:qluxlabs@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    // QLUX AI Drawer (local deterministic fallback)
+    const aiFab = document.getElementById("ai-fab");
+    const aiDrawer = document.getElementById("ai-drawer");
+    const aiClose = document.getElementById("ai-close");
+    cons
