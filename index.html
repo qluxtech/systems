@@ -567,6 +567,123 @@
         <span>知能は拡張する。責任は揺るがない。</span>
       </div>
     </div>
+　　<!-- QLUX SYSTEMS // Live Proof + agent.json Preview (single paste) -->
+<style>
+  #proof {
+    --qlux-border: rgba(255, 255, 255, 0.14);
+    --qlux-surface: rgba(255, 255, 255, 0.02);
+    --qlux-muted: rgba(255, 255, 255, 0.72);
+    --qlux-ok: #4ade80;
+    --qlux-warn: #fbbf24;
+  }
+  #proof .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  #proof .proof-card {
+    border: 1px solid var(--qlux-border);
+    border-radius: 12px;
+    background: var(--qlux-surface);
+    padding: 16px;
+  }
+  #proof .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+  }
+  #proof .ok { color: var(--qlux-ok); }
+  #proof .warn { color: var(--qlux-warn); }
+  #proof .meta {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--qlux-muted);
+  }
+  #proof .manifest-box {
+    margin-top: 16px;
+    border: 1px solid var(--qlux-border);
+    border-radius: 12px;
+    background: var(--qlux-surface);
+  }
+  #proof .manifest-box summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+  }
+  #proof .manifest-box summary::-webkit-details-marker { display: none; }
+  #proof .manifest-box pre {
+    margin: 0;
+    padding: 0 16px 16px;
+    overflow-x: auto;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+</style>
+
+<section id="proof" class="section">
+  <div class="container">
+    <p class="eyebrow">LIVE PROOF // GATE TELEMETRY</p>
+    <h2>検証と相殺のログを、そのまま見せる。</h2>
+    <p class="lead">
+      モデル性能の主張ではなく、ルーティング健全性・コスト裁定・改ざん検知レシートを構造として提示する。
+    </p>
+
+    <div class="proof-grid">
+      <article class="proof-card">
+        <div class="card-head">
+          <span>endpoint_health</span>
+          <span class="ok">99.98%</span>
+        </div>
+        <p class="meta">p95 410ms · primary inference</p>
+      </article>
+
+      <article class="proof-card">
+        <div class="card-head">
+          <span>cost_arbitrage</span>
+          <span class="ok">-38%</span>
+        </div>
+        <p class="meta">tier-b route · $0.014 / 1k</p>
+      </article>
+
+      <article class="proof-card">
+        <div class="card-head">
+          <span>diff_receipt_feed</span>
+          <span class="warn">BLOCKED</span>
+        </div>
+        <p class="meta">retry_loop_detected · saved $7.50</p>
+      </article>
+    </div>
+
+    <details class="manifest-box">
+      <summary>
+        <span>/.well-known/agent.json</span>
+        <span>Preview</span>
+      </summary>
+      <pre><code>{
+  "schema_version": "1.0",
+  "system": "QLUX SYSTEMS",
+  "mode": "autonomous-clearing-os",
+  "thesis": "Verify before you settle.",
+  "custody": "non-custodial",
+  "gates": ["pre-execution-gate", "verify-then-pay", "multi-rail-netting"],
+  "endpoints": {
+    "manifest": "/.well-known/agent.json",
+    "guard": "/v1/guard",
+    "receipts_verify": "/v1/receipts/verify"
+  }
+}</code></pre>
+    </details>
+  </div>
+</section>
 
     <section id="company">
       <div class="container">
