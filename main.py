@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
+from fastapi.responses import FileResponse
+
+@app.get("/")
+def serve_index():
+    return FileResponse("index.html")
 
 app = FastAPI(title="QLUX SYSTEMS Clearing API", version="1.1.0")
 
