@@ -51,7 +51,6 @@ def run_guarded(
     if guard_res.get("decision") != "ALLOW":
         return {"status": "skipped", "guard": guard_res}
 
-    # レシート照合（改ざん・不整合があれば止める）
     v_req = urllib.request.Request(
         f"{API_BASE}/v1/receipts/verify",
         data=json.dumps(
